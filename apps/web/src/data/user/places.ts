@@ -163,12 +163,12 @@ async function viewerWritableTreeIds(
   const writable = new Set<string>();
   if (!uid) return writable;
   const [owned, member] = await Promise.all([
-    supabase.from('trees').select('id').eq('owner_id', uid),
+    supabase.from('trees').select('id').eq('administrator_id', uid),
     supabase.from('tree_members').select('tree_id, role, status').eq('user_id', uid),
   ]);
   for (const r of (owned.data ?? []) as Array<{ id: string }>) writable.add(r.id);
   for (const m of (member.data ?? []) as Array<{ tree_id: string; role: string; status: string }>) {
-    if (m.status === 'approved' && (m.role === 'owner' || m.role === 'collaborator')) {
+    if (m.status === 'approved' && (m.role === 'administrator' || m.role === 'collaborator')) {
       writable.add(m.tree_id);
     }
   }

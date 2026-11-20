@@ -45,10 +45,10 @@ async function viewerCanManage(treeId: string): Promise<boolean> {
 
   const { data: tree } = await supabase
     .from('trees')
-    .select('owner_id')
+    .select('administrator_id')
     .eq('id', treeId)
     .maybeSingle();
-  if ((tree as { owner_id: string } | null)?.owner_id === uid) return true;
+  if ((tree as { administrator_id: string } | null)?.administrator_id === uid) return true;
 
   const { data: member } = await supabase
     .from('tree_members')
@@ -57,7 +57,7 @@ async function viewerCanManage(treeId: string): Promise<boolean> {
     .eq('user_id', uid)
     .maybeSingle();
   const m = member as { role: string; status: string } | null;
-  return m?.status === 'approved' && (m.role === 'owner' || m.role === 'collaborator');
+  return m?.status === 'approved' && (m.role === 'administrator' || m.role === 'collaborator');
 }
 
 export default async function PersonPage({ params }: Props) {
@@ -116,10 +116,10 @@ export default async function PersonPage({ params }: Props) {
 
       const { data: tree } = await supabase
         .from('trees')
-        .select('owner_id')
+        .select('administrator_id')
         .eq('id', treeId)
         .maybeSingle();
-      if ((tree as { owner_id: string } | null)?.owner_id !== uid) return false;
+      if ((tree as { administrator_id: string } | null)?.administrator_id !== uid) return false;
 
       const { data: claimed } = await supabase.rpc('is_person_claimed', {
         p_person_id: personId,

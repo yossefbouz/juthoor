@@ -6,7 +6,7 @@ import { useLocale } from '@/contexts/LocaleContext';
 import { Button } from '@/components/ui/button';
 import { raiseRelationshipDisputeAction } from '@/data/user/relationshipDisputes';
 
-/** W3.6: dispute a relationship from the 360 person view; notifies tree owner. */
+/** W3.6: dispute a relationship from the 360 person view; notifies tree administrator. */
 export function DisputeRelationshipButton({
   treeId,
   focusPersonId,
@@ -51,7 +51,7 @@ export function DisputeRelationshipButton({
     <div className="mt-3">
       {done ? (
         <p className="text-xs font-semibold text-[var(--jt-olive-700)]">
-          {t('تم إرسال النزاع إلى مالك الشجرة.', 'Dispute sent to the tree owner.')}
+          {t('تم إرسال النزاع إلى مدير الشجرة.', 'Dispute sent to the tree administrator.')}
         </p>
       ) : !open ? (
         <Button type="button" variant="outline" size="sm" onClick={() => setOpen(true)}>
@@ -62,8 +62,8 @@ export function DisputeRelationshipButton({
         <div className="space-y-2 rounded-xl border border-[var(--jt-terra-200)] bg-[var(--jt-terra-50)]/40 p-3">
           <p className="text-xs text-[var(--jt-stone-700)]">
             {t(
-              'سيبلغ مالك الشجرة بهذا الاعتراض.',
-              'The tree owner will be notified of this dispute.',
+              'سيبلغ مدير الشجرة بهذا الاعتراض.',
+              'The tree administrator will be notified of this dispute.',
             )}
           </p>
           <textarea

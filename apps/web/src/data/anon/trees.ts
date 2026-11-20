@@ -20,7 +20,7 @@ export async function ensureUserHasDefaultTree(): Promise<string | null> {
   const { data: existing, error: readErr } = await supabase
     .from('trees')
     .select('id')
-    .eq('owner_id', userId)
+    .eq('administrator_id', userId)
     .order('created_at', { ascending: true })
     .limit(1);
 
@@ -31,7 +31,7 @@ export async function ensureUserHasDefaultTree(): Promise<string | null> {
     .from('trees')
     .insert({
       name: 'شجرة عائلتي',
-      owner_id: userId,
+      administrator_id: userId,
       is_public: false,
     })
     .select('id')

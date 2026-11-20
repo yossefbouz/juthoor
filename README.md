@@ -18,7 +18,7 @@
 
 | Layer | Technology |
 |---|---|
-| Frontend | Next.js 14 (App Router) + TypeScript |
+| Frontend | Next.js 16 (App Router) + TypeScript |
 | Styling | Tailwind CSS (RTL-enabled) |
 | Database | Supabase (PostgreSQL 15) |
 | Auth | Supabase Auth |
@@ -31,7 +31,7 @@
 ## Project Status
 
 **Phase 0 — Foundation:** ✅ Complete
-**Step 2 — Database Schema:** ✅ Complete (GEDCOM 7-aligned, 263 villages seeded)
+**Step 2 — Database Schema:** ✅ Complete (GEDCOM 7-aligned, 456 places seeded)
 **Step 3 — Tree Builder:** 🎯 Next up
 
 See [`PROGRESS.md`](./PROGRESS.md) for detailed task tracking.
@@ -88,7 +88,7 @@ cp apps/web/.env.local.example apps/web/.env.local
 #   - 20260416120001_juthoor_rls_policies.sql   (RLS policies)
 
 # 4. Seed the villages (optional, after auth setup)
-# File: apps/database/supabase/seed_villages.sql (263 depopulated villages)
+# File: apps/database/supabase/seed_villages.sql (456 places seeded)
 
 # 5. Generate TypeScript types (after login)
 npx supabase login

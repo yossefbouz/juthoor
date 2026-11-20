@@ -37,7 +37,7 @@ export async function deleteAccountAction(): Promise<void> {
   const { data: ownedTrees, error: treesErr } = await juthoor
     .from('trees')
     .select('id, description')
-    .eq('owner_id', userId);
+    .eq('administrator_id', userId);
   if (treesErr) throw new Error(treesErr.message);
 
   const archiveNote =
@@ -49,7 +49,7 @@ export async function deleteAccountAction(): Promise<void> {
     const { error: xferErr } = await admin
       .from('trees')
       .update({
-        owner_id: ARCHIVE_VAULT_USER_ID,
+        administrator_id: ARCHIVE_VAULT_USER_ID,
         is_public: false,
         is_archived: true,
         archived_at: new Date().toISOString(),
@@ -58,7 +58,7 @@ export async function deleteAccountAction(): Promise<void> {
         updated_at: new Date().toISOString(),
       })
       .eq('id', tree.id)
-      .eq('owner_id', userId);
+      .eq('administrator_id', userId);
 
     if (xferErr) throw new Error(xferErr.message);
     treesArchived += 1;
@@ -75,7 +75,7 @@ export async function deleteAccountAction(): Promise<void> {
       {
         tree_id: tree.id,
         user_id: ARCHIVE_VAULT_USER_ID,
-        role: 'owner',
+        role: 'administrator',
         status: 'approved',
       },
       { onConflict: 'tree_id,user_id' },

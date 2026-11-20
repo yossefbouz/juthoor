@@ -5,7 +5,7 @@ import { randomUUID } from 'node:crypto';
 import { createJuthoorSupabaseClient } from '@/supabase-clients/juthoor-server';
 import { getCachedLoggedInUserIdOrNull } from '@/rsc-data/supabase';
 
-const RoleEnum = z.enum(['read_only', 'collaborator', 'owner']); // 'owner' blocked server-side
+const RoleEnum = z.enum(['read_only', 'collaborator', 'administrator']); // 'administrator' blocked server-side
 export type RequestedRole = z.infer<typeof RoleEnum>;
 
 export type AccessRequest = {

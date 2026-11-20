@@ -25,7 +25,6 @@ import type { PersonView, TreeSnapshot } from './types';
 export const MAX_WIVES = 4;
 
 export type MarriageViolationCode =
-  | 'same_gender'
   | 'woman_already_married'
   | 'man_four_wives'
   | 'blood_relative'
@@ -38,10 +37,6 @@ export interface MarriageViolation {
 }
 
 const VIOLATIONS: Record<MarriageViolationCode, Omit<MarriageViolation, 'code'>> = {
-  same_gender: {
-    messageAr: 'لا يمكن تسجيل زواج بين شخصين من الجنس نفسه.',
-    messageEn: 'A marriage cannot be recorded between two people of the same gender.',
-  },
   woman_already_married: {
     messageAr: 'لا يمكن تسجيل المرأة متزوجة من أكثر من رجل واحد في الوقت نفسه.',
     messageEn: 'A woman cannot be recorded as married to more than one man at the same time.',
@@ -141,6 +136,21 @@ export function concurrentSpouseIdsOf(
     if (spouse != null && !spouseIsDeceased(spouse)) spouses.add(spouseId);
   }
   return [...spouses];
+}
+
+/**
+ * Concurrent spouses of one gender. The platform records same-sex marriages as
+ * ordinary unions; the "one husband" and "four wives" limits count only the
+ * spouses they are about (a woman's husbands, a man's wives).
+ */
+function concurrentSpousesOfGender(
+  snapshot: TreeSnapshot,
+  personId: string,
+  gender: 'M' | 'F',
+): string[] {
+  return concurrentSpouseIdsOf(snapshot, personId).filter(
+    (id) => personOf(snapshot, id)?.gender === gender,
+  );
 }
 
 /** Siblings: anyone who shares at least one parent with `personId`. */
@@ -302,19 +312,18 @@ export function validateMarriage(args: {
 }): MarriageViolation | null {
   const { snapshot, aId, aGender, bId, bGender } = args;
 
-  if (aGender === bGender) return violation('same_gender');
-
-  // Count rules apply when we can identify a man and a woman.
-  if (isMF(aGender) && isMF(bGender)) {
+  // Same-sex unions are permitted. The husband / wife count limits and the
+  // in-law rule apply only to a man and a woman.
+  if (isMF(aGender) && isMF(bGender) && aGender !== bGender) {
     const womanId = aGender === 'F' ? aId : bId;
     const manId = aGender === 'M' ? aId : bId;
 
-    const otherHusbands = concurrentSpouseIdsOf(snapshot, womanId).filter(
+    const otherHusbands = concurrentSpousesOfGender(snapshot, womanId, 'M').filter(
       (id) => id !== manId,
     );
     if (otherHusbands.length >= 1) return violation('woman_already_married');
 
-    const otherWives = concurrentSpouseIdsOf(snapshot, manId).filter(
+    const otherWives = concurrentSpousesOfGender(snapshot, manId, 'F').filter(
       (id) => id !== womanId,
     );
     if (otherWives.length >= MAX_WIVES) return violation('man_four_wives');
@@ -332,8 +341,8 @@ export function validateMarriage(args: {
 
 /**
  * Validate adding a BRAND-NEW spouse to an existing anchor person. The new
- * person has no id yet, so blood/affinity relation cannot apply — only gender
- * and the anchor's concurrent-spouse count are checked.
+ * person has no id yet, so blood/affinity relation cannot apply — only the
+ * anchor's concurrent-spouse count is checked.
  */
 export function validateNewSpouse(args: {
   snapshot: TreeSnapshot;
@@ -343,15 +352,15 @@ export function validateNewSpouse(args: {
 }): MarriageViolation | null {
   const { snapshot, anchorId, anchorGender, newGender } = args;
 
-  if (anchorGender === newGender) return violation('same_gender');
+  // Same-sex unions are permitted and are not subject to the count limits.
+  if (anchorGender === newGender) return null;
 
-  const anchorSpouseCount = concurrentSpouseIdsOf(snapshot, anchorId).length;
   // Anchor is the woman → she may have no other husband.
-  if (anchorGender === 'F' && anchorSpouseCount >= 1) {
+  if (anchorGender === 'F' && concurrentSpousesOfGender(snapshot, anchorId, 'M').length >= 1) {
     return violation('woman_already_married');
   }
   // Anchor is the man → he may have at most four wives.
-  if (anchorGender === 'M' && anchorSpouseCount >= MAX_WIVES) {
+  if (anchorGender === 'M' && concurrentSpousesOfGender(snapshot, anchorId, 'F').length >= MAX_WIVES) {
     return violation('man_four_wives');
   }
   return null;

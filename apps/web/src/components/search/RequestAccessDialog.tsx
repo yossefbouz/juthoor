@@ -99,7 +99,7 @@ export function RequestAccessDialog({
                 <p className="mx-auto mt-3 max-w-sm text-sm text-[var(--jt-stone-600)]">
                   {t(
                     'سيراجع صاحب الشجرة مستندك ويقرّر. سنُعلمك عند تغيّر الحالة.',
-                    'The tree owner will review your document and decide. We\'ll notify you when the status changes.',
+                    'The tree administrator will review your document and decide. We\'ll notify you when the status changes.',
                   )}
                 </p>
                 <button
@@ -121,7 +121,7 @@ export function RequestAccessDialog({
                 <p className="mt-2 text-sm text-[var(--jt-stone-600)]">
                   {t(
                     'أرفق مستندًا يثبت قرابتك (بطاقة عائليّة، جواز، وثيقة عقارية، الخ). لن يراه سوى صاحب الشجرة.',
-                    'Attach a document proving your family tie (family card, passport, land deed, etc). Only the tree owner will see it.',
+                    'Attach a document proving your family tie (family card, passport, land deed, etc). Only the tree administrator will see it.',
                   )}
                 </p>
 

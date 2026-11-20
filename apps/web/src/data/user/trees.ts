@@ -9,7 +9,7 @@ import { createJuthoorSupabaseClient } from '@/supabase-clients/juthoor-server';
 
 /**
  * Create a tree owned by the authenticated user. The DB trigger
- * auto-creates a corresponding `tree_members` row with role='owner'.
+ * auto-creates a corresponding `tree_members` row with role='administrator'.
  */
 export const insertTreeAction = authActionClient
   .schema(treeInputSchema)
@@ -20,7 +20,7 @@ export const insertTreeAction = authActionClient
       .insert({
         name: parsedInput.name,
         description: parsedInput.description ?? null,
-        owner_id: ctx.userId,
+        administrator_id: ctx.userId,
         is_public: parsedInput.isPublic,
       })
       .select('id')
@@ -45,7 +45,7 @@ export const ensureDefaultTreeAction = authActionClient
     const { data: existing, error: readErr } = await supabase
       .from('trees')
       .select('id')
-      .eq('owner_id', ctx.userId)
+      .eq('administrator_id', ctx.userId)
       .order('created_at', { ascending: true })
       .limit(1);
 
@@ -58,7 +58,7 @@ export const ensureDefaultTreeAction = authActionClient
       .from('trees')
       .insert({
         name: 'شجرة عائلتي', // "My Family Tree"
-        owner_id: ctx.userId,
+        administrator_id: ctx.userId,
         is_public: false,
       })
       .select('id')

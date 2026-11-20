@@ -182,10 +182,10 @@ export async function reviewVerification(
     if (v?.tree_id && v.user_id) {
       const { data: tree } = await supabase
         .from('trees')
-        .select('owner_id')
+        .select('administrator_id')
         .eq('id', v.tree_id)
         .maybeSingle();
-      const ownerId = (tree as { owner_id: string } | null)?.owner_id;
+      const ownerId = (tree as { administrator_id: string } | null)?.administrator_id;
       if (ownerId && ownerId !== v.user_id) {
         const { error: requestErr } = await supabase.from('tree_members').upsert(
           {

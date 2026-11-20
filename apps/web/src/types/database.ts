@@ -44,7 +44,7 @@ export type PedigreeType = 'birth' | 'adopted' | 'foster' | 'sealing' | 'other';
 
 export type MatchStatus = 'pending' | 'auto_merged' | 'admin_approved' | 'admin_rejected' | 'deferred';
 
-export type TreeRole = 'owner' | 'collaborator' | 'read_only';
+export type TreeRole = 'administrator' | 'collaborator' | 'read_only';
 
 export type TreeMemberStatus = 'pending' | 'approved' | 'rejected' | 'revoked';
 
@@ -95,7 +95,7 @@ export interface Tree {
   readonly id: string;
   readonly name: string;
   readonly description: string | null;
-  readonly owner_id: string;
+  readonly administrator_id: string;
   readonly is_public: boolean;
   readonly gedcom_filename: string | null;
   readonly gedcom_imported_at: string | null;
@@ -346,7 +346,7 @@ type MutableTree = {
   id: string;
   name: string;
   description: string | null;
-  owner_id: string;
+  administrator_id: string;
   is_public: boolean;
   gedcom_filename: string | null;
   gedcom_imported_at: string | null;
@@ -706,7 +706,7 @@ export type Database = {
       };
       trees: {
         Row: MutableTree;
-        Insert: Partial<MutableTree> & { name: string; owner_id: string };
+        Insert: Partial<MutableTree> & { name: string; administrator_id: string };
         Update: Partial<MutableTree>;
         Relationships: [];
       };

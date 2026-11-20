@@ -59,7 +59,7 @@ function birth(personId: string, birthYear: number): Row {
 beforeEach(() => {
   db.user = null;
   db.tables = {
-    trees: [{ id: 't-khatib', owner_id: 'owner-uid', name: 'عائلة الخطيب' }],
+    trees: [{ id: 't-khatib', administrator_id: 'owner-uid', name: 'عائلة الخطيب' }],
     tree_members: [],
     persons: [
       { id: 'rania', display_name_ar: 'رانيا الخطيب', display_name_en: 'Rania', gender: 'F', tree_id: 't-khatib' },

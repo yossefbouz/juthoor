@@ -233,9 +233,14 @@ describe('validateMarriage — between two existing persons', () => {
     expect(v?.code).toBe('blood_relative');
   });
 
-  it('blocks same-gender unions', () => {
+  it('allows a same-sex union between unrelated people', () => {
+    const v = validateMarriage({ snapshot: FAMILY, aId: 'S', aGender: 'M', bId: 'M2', bGender: 'M' });
+    expect(v).toBeNull();
+  });
+
+  it('still blocks a same-sex union between close blood relatives', () => {
     const v = validateMarriage({ snapshot: FAMILY, aId: 'S', aGender: 'M', bId: 'FA', bGender: 'M' });
-    expect(v?.code).toBe('same_gender');
+    expect(v?.code).toBe('blood_relative');
   });
 
   it('blocks marrying a woman who already has a husband', () => {
@@ -316,9 +321,9 @@ describe('validateMarriage — between two existing persons', () => {
 });
 
 describe('validateNewSpouse — adding a brand-new spouse', () => {
-  it('blocks same gender', () => {
+  it('allows a same-sex spouse, with no count limit', () => {
     const v = validateNewSpouse({ snapshot: FAMILY, anchorId: 'S', anchorGender: 'M', newGender: 'M' });
-    expect(v?.code).toBe('same_gender');
+    expect(v).toBeNull();
   });
 
   it('blocks a second husband for a married woman', () => {

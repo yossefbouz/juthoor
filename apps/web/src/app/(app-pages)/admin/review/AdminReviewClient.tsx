@@ -281,7 +281,7 @@ export function AdminReviewClient({ initialCards }: { initialCards: ReviewCard[]
                       onClick={() => decide(card.matchId, 'defer')}
                       className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--jt-olive-200)] px-3 py-2 text-xs font-semibold text-[var(--jt-olive-700)] transition hover:bg-[var(--jt-olive-50)] disabled:opacity-50"
                     >
-                      {t('تأجيل للمالكَين', 'Defer to owners')}
+                      {t('تأجيل للمديرَين', 'Defer to administrators')}
                     </button>
                     <button
                       type="button"
@@ -297,7 +297,7 @@ export function AdminReviewClient({ initialCards }: { initialCards: ReviewCard[]
                         <GitMerge className="h-3.5 w-3.5" />
                       )}
                       {card.livingInvolved
-                        ? t('اعتماد (يتطلب موافقة المالكَين)', 'Approve (needs both owners)')
+                        ? t('اعتماد (يتطلب موافقة المديرَين)', 'Approve (needs both administrators)')
                         : t('دمج', 'Merge')}
                     </button>
                   </div>

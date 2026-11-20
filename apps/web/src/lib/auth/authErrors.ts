@@ -51,7 +51,7 @@ export function friendlyAuthError(raw: unknown): string {
   // Person-claim / request flow (RPC exception codes + remapped action messages).
   // Keep these specific so safe-action does not collapse them to the generic line.
   if (/claim_requires_approval/.test(t)) {
-    return 'ربط هذا الشخص يحتاج موافقة مالك الشجرة · Claiming this person requires the tree owner\'s approval.';
+    return 'ربط هذا الشخص يحتاج موافقة مدير الشجرة · Claiming this person requires the tree administrator\'s approval.';
   }
   if (/living_status_change_not_allowed/.test(t)) {
     return 'فقط مسؤول الشجرة أو صاحب السجل يمكنه تسجيل وفاة شخص حي · Only the tree administrator or the person themselves can record a death for a living person.';

@@ -31,7 +31,7 @@ export async function GET(_req: NextRequest, { params }: Params) {
 
     const { data: tree, error: treeError } = await supabase
       .from('trees')
-      .select('owner_id')
+      .select('administrator_id')
       .eq('id', treeId)
       .maybeSingle();
     if (treeError) throw new Error(treeError.message);
@@ -42,7 +42,7 @@ export async function GET(_req: NextRequest, { params }: Params) {
     // Decision D5: only the tree's IFT Administrator exports living
     // people's details; every other reader gets them masked.
     const snapshot = await exportTreeToSnapshot(supabase, treeId, {
-      maskLivingPeople: tree.owner_id !== userId,
+      maskLivingPeople: tree.administrator_id !== userId,
     });
     const gedcom = serializeGedcom(snapshot);
 

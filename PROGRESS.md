@@ -30,8 +30,8 @@
 
 ### Step 2: Supabase Database Schema (GEDCOM 7 Aligned)
 - [x] Create `places` table (GEDCOM PLAC — bilingual names, lat/lng, district, depopulated_year)
-- [x] Create `trees` table (container for family trees, owner_id, GEDCOM import tracking)
-- [x] Create `tree_members` table (access control: owner/collaborator/read_only)
+- [x] Create `trees` table (container for family trees, administrator_id, GEDCOM import tracking)
+- [x] Create `tree_members` table (access control: administrator/collaborator/read_only)
 - [x] Create `persons` table (GEDCOM INDI — gender, display_name_ar/en, gedcom_xref)
 - [x] Create `person_names` table (GEDCOM NAME — given_name, surname, prefix, suffix, lang ar/en, name_type)
 - [x] Create `families` table (GEDCOM FAM — partner1_id, partner2_id, gender-neutral)

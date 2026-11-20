@@ -76,8 +76,8 @@ export function IsThisYouPanel({
       setLinkedId(personId);
       toast.success(
         t(
-          'تم إرسال طلب الربط لمالك الشجرة للموافقة.',
-          'Claim request sent to the tree owner for approval.',
+          'تم إرسال طلب الربط لمدير الشجرة للموافقة.',
+          'Claim request sent to the tree administrator for approval.',
         ),
       );
     });

@@ -133,7 +133,7 @@ export function EvidencePanel({
                 )
               : t(
                   'لم يضف صاحب الشجرة أيّ ذكرى عن هذا الشخص بعد.',
-                  'The tree owner hasn\'t added any evidence for this person yet.',
+                  'The tree administrator hasn\'t added any evidence for this person yet.',
                 )}
           </p>
         </div>

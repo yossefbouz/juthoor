@@ -19,7 +19,7 @@ export async function viewerHasPrivilegedTreeAccess(
       .from('trees')
       .select('id')
       .eq('id', treeId)
-      .eq('owner_id', uid)
+      .eq('administrator_id', uid)
       .maybeSingle(),
     supabase
       .from('tree_members')
@@ -42,7 +42,7 @@ export async function viewerPrivilegedTreeIds(): Promise<ReadonlySet<string>> {
   if (!uid) return ids;
   const supabase = await createJuthoorSupabaseClient();
   const [{ data: owned }, { data: memberships }] = await Promise.all([
-    supabase.from('trees').select('id').eq('owner_id', uid),
+    supabase.from('trees').select('id').eq('administrator_id', uid),
     supabase
       .from('tree_members')
       .select('tree_id')

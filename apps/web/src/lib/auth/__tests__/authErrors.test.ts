@@ -36,7 +36,7 @@ describe('friendlyAuthError', () => {
 
   it('maps person-claim RPC codes to specific messages (not the generic fallback)', () => {
     expect(friendlyAuthError(new Error('claim_requires_approval'))).toContain(
-      'requires the tree owner'
+      'requires the tree administrator'
     );
     expect(friendlyAuthError('tree_access_required')).toContain(
       'need access to this tree'
