@@ -4,10 +4,7 @@ import { revalidatePath } from 'next/cache';
 
 import { authActionClient } from '@/lib/safe-action';
 import { addRelativeInputSchema } from '@/lib/tree/zodSchemas';
-import { getTreeSnapshot } from '@/data/anon/treeSnapshot';
-import { validateMarriage, validateNewSpouse } from '@/lib/tree/marriageRules';
 import { createJuthoorSupabaseClient } from '@/supabase-clients/juthoor-server';
-import type { GenderType } from '@/types/database';
 
 import { applyFatherInheritance } from '@/lib/tree/inheritance';
 
@@ -215,23 +212,14 @@ async function planLink(
 }
 
 /**
- * The new person becomes a spouse of the anchor. Enforces T&C Article 6:
- * opposite gender + the concurrent-spouse limits (a woman ≤ 1 husband, a man
- * ≤ 4 wives). Blood mahram cannot apply here — the spouse is brand new.
+ * The new person becomes a spouse of the anchor. T&C Article 6: the platform
+ * imposes no rules on the number, type or gender of relationships.
  */
 async function planSpouseLink({
   treeId,
   anchor,
   newPersonGender,
 }: PlanArgs): Promise<LinkPlan> {
-  const snapshot = await getTreeSnapshot(treeId);
-  const violation = validateNewSpouse({
-    snapshot,
-    anchorId: anchor.id,
-    anchorGender: anchor.gender as GenderType,
-    newGender: newPersonGender,
-  });
-  if (violation) throw new Error(violation.messageAr);
   return { kind: 'spouse' };
 }
 
@@ -318,18 +306,8 @@ async function planChildLink(
       );
     }
     await assertPersonInTree(supabase, motherId, treeId);
-    // T&C Art 6: choosing an existing mother for a child records a father×mother
-    // union — validate it (blood mahram + concurrent-spouse limits) before linking.
-    const snapshot = await getTreeSnapshot(treeId);
-    const mother = snapshot.persons.find((p) => p.id === motherId);
-    const violation = validateMarriage({
-      snapshot,
-      aId: anchor.id,
-      aGender: anchor.gender as GenderType,
-      bId: motherId,
-      bGender: mother?.gender ?? 'F',
-    });
-    if (violation) throw new Error(violation.messageAr);
+    // T&C Art 6: the platform imposes no marriage rules; accuracy is the
+    // tree administrator's responsibility (Relationship Validation Tool).
     return {
       kind: 'child',
       fatherId: anchor.id,
