@@ -1,6 +1,6 @@
 -- Fail if anon can EXECUTE any public SECURITY DEFINER function outside the allowlist.
 BEGIN;
-SELECT plan(2);
+SELECT plan(3);
 
 CREATE TEMP TABLE _anon_definer_exec ON COMMIT DROP AS
 SELECT n.nspname || '.' || p.proname || '(' || pg_get_function_identity_arguments(p.oid) || ')' AS sig
@@ -12,7 +12,6 @@ WHERE n.nspname = 'public'
   AND p.proname NOT IN (
     'can_access_tree',
     'can_view_sensitive_person_fields',
-    'search_master_tree',
     'list_visible_pft_links'
   );
 
@@ -40,6 +39,20 @@ SELECT ok(
     'EXECUTE'
   ),
   'crypto helpers + upsert_optional_identifier closed to authenticated; claim/id probes closed to anon'
+);
+
+-- 2026-12-01 audit: matching-engine helpers and the identity-group view are
+-- internal (only SECURITY DEFINER callers) and must stay closed to API roles.
+SELECT ok(
+  NOT has_function_privilege('authenticated', 'public.mf_given_norm(uuid)', 'EXECUTE')
+  AND NOT has_function_privilege('authenticated', 'public.mf_given_phon(uuid)', 'EXECUTE')
+  AND NOT has_function_privilege('authenticated', 'public.mf_surname_norm(uuid)', 'EXECUTE')
+  AND NOT has_function_privilege('authenticated', 'public.mf_surname_phon(uuid)', 'EXECUTE')
+  AND NOT has_function_privilege('authenticated', 'public.enqueue_match_features_dirty(uuid)', 'EXECUTE')
+  AND NOT has_function_privilege('authenticated', 'public.enqueue_overlay_refresh(text, uuid)', 'EXECUTE')
+  AND NOT has_table_privilege('authenticated', 'public.person_identity_groups', 'SELECT')
+  AND NOT has_table_privilege('anon', 'public.person_identity_groups', 'SELECT'),
+  'matching helpers closed to authenticated; person_identity_groups closed to anon and authenticated'
 );
 
 SELECT * FROM finish();

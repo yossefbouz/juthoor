@@ -68,6 +68,15 @@ export async function POST(req: NextRequest, { params }: Params) {
   const { treeId } = await params;
 
   try {
+    const supabase = await createJuthoorSupabaseClient();
+    const { data: claimsData } = await supabase.auth.getClaims();
+    if (!claimsData?.claims?.sub) {
+      return NextResponse.json(
+        { error: 'Sign in to import a tree' },
+        { status: 401 }
+      );
+    }
+
     const contentType = req.headers.get('content-type') ?? '';
     let rawGedcom: string;
 
@@ -108,7 +117,6 @@ export async function POST(req: NextRequest, { params }: Params) {
     }
 
     const snapshot = parseGedcom(rawGedcom);
-    const supabase = await createJuthoorSupabaseClient();
     const summary = await importGedcomSnapshot(supabase, treeId, snapshot);
 
     return NextResponse.json(summary, { status: 200 });
