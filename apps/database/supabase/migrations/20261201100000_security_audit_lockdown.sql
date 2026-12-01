@@ -38,23 +38,35 @@ REVOKE ALL ON FUNCTION public.enqueue_overlay_refresh(text, uuid) FROM PUBLIC, a
 -- 3. Cross-tree identity groups: internal only.
 REVOKE ALL ON public.person_identity_groups FROM PUBLIC, anon, authenticated;
 
--- 4. private_items: owner-only read, and pin the trigger's search_path.
---    The policy keeps its old name because database_test.sql checks for it.
-DROP POLICY IF EXISTS select_all_policy ON public.private_items;
-CREATE POLICY select_all_policy ON public.private_items
-  FOR SELECT TO authenticated
-  USING (auth.uid() = owner_id);
+-- 4 + 5. Starter-template tables. A database built from these migrations has
+--        them; production does not (checked 2026-12-01), so each part is
+--        skipped when its object is absent.
+DO $$
+BEGIN
+  -- 4. private_items: owner-only read. The policy keeps its old name because
+  --    database_test.sql checks for it.
+  IF to_regclass('public.private_items') IS NOT NULL THEN
+    DROP POLICY IF EXISTS select_all_policy ON public.private_items;
+    CREATE POLICY select_all_policy ON public.private_items
+      FOR SELECT TO authenticated
+      USING (auth.uid() = owner_id);
+  END IF;
 
-ALTER FUNCTION public.set_private_item_owner_id() SET search_path = '';
+  IF to_regprocedure('public.set_private_item_owner_id()') IS NOT NULL THEN
+    ALTER FUNCTION public.set_private_item_owner_id() SET search_path = '';
+  END IF;
 
--- 5. Blog comments follow their post's visibility. The subquery runs under the
---    reader's own RLS on content_blog_posts.
-DROP POLICY IF EXISTS content_blog_post_comments_select_policy ON public.content_blog_post_comments;
-CREATE POLICY content_blog_post_comments_select_policy ON public.content_blog_post_comments
-  FOR SELECT
-  USING (
-    EXISTS (
-      SELECT 1 FROM public.content_blog_posts b
-      WHERE b.id = content_blog_post_comments.blog_post_id
-    )
-  );
+  -- 5. Blog comments follow their post's visibility. The subquery runs under
+  --    the reader's own RLS on content_blog_posts.
+  IF to_regclass('public.content_blog_post_comments') IS NOT NULL THEN
+    DROP POLICY IF EXISTS content_blog_post_comments_select_policy ON public.content_blog_post_comments;
+    CREATE POLICY content_blog_post_comments_select_policy ON public.content_blog_post_comments
+      FOR SELECT
+      USING (
+        EXISTS (
+          SELECT 1 FROM public.content_blog_posts b
+          WHERE b.id = content_blog_post_comments.blog_post_id
+        )
+      );
+  END IF;
+END $$;
