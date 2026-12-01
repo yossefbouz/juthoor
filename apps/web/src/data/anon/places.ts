@@ -30,8 +30,10 @@ export async function searchPlaces(
     .order('name_ar', { ascending: true })
     .limit(fetchLimit);
 
-  if (q.length > 0) {
-    const pattern = `%${q}%`;
+  // Escape PostgREST or-syntax delimiters in user input.
+  const safe = q.replace(/[,()]/g, ' ').trim();
+  if (safe.length > 0) {
+    const pattern = `%${safe}%`;
     builder = builder.or(`name_ar.ilike.${pattern},name_en.ilike.${pattern}`);
   }
 
